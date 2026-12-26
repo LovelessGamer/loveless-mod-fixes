@@ -1,10 +1,15 @@
-![Loveless Mod Fixes banner](.github/banner.jpg)
+<h1 align="center"><a href="https://lovelessgaming.com/tools/loveless-mod-fixes/"><img src=".github/readme/banner.gif" width="100%" alt="Loveless Mod Fixes"></a></h1>
 
-# Loveless Mod Fixes
+<p align="center">
+  <a href="https://github.com/ResurexXxion/loveless-mod-fixes/releases"><img src=".github/readme/btn-downloads.png" height="40" alt="Downloads"></a>
+  <a href="https://lovelessgaming.com/tools/loveless-mod-fixes/"><img src=".github/readme/btn-about.png" height="40" alt="About"></a>
+  <a href="CHANGELOG.md"><img src=".github/readme/btn-changelog.png" height="40" alt="Changelog"></a>
+  <a href="https://discord.gg/qcmgVa2Fx6"><img src=".github/readme/btn-discord.png" height="40" alt="Discord"></a>
+</p>
 
 Fixes, configs and tools from heavily modded setups, published so other players don't have to rediscover them. This page holds the downloads; the source isn't public.
 
-## Download
+## <img src=".github/readme/ico-download.png" width="28" alt=""> Download
 
 Each zip has its own README.
 
@@ -15,21 +20,23 @@ Each zip has its own README.
 
 More games are on the way. What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 
-## How we handle other people's mods
+## <img src=".github/readme/ico-shield.png" width="28" alt=""> How we handle other people's mods
 
 Some of these fixes started as edits to other authors' mods. Their files are theirs, so we **don't re-upload them**. Instead you get our own configs, tools and guides; instructions for small changes you make to your own copy of a mod; and builder tools that work on the copies *you* already installed, on your PC.
 
 If you're the author of a mod mentioned here and want something changed or credited differently, ask in the [Discord](https://discord.gg/qcmgVa2Fx6).
 
-## Help and more
+## <img src=".github/readme/ico-talk.png" width="28" alt=""> Help and more
 
 - Questions and bug reports: the [Loveless Gaming Discord](https://discord.gg/qcmgVa2Fx6).
 - Full setups, tools and guides: [lovelessgaming.com](https://lovelessgaming.com/mods/).
 
-## About
+## <img src=".github/readme/ico-heart.png" width="28" alt=""> About
 
-Made by Loveless Gaming. AI disclosure: the tools and configs were written with Claude (Anthropic), directed and tested by a human.
+Made by Loveless Gaming. AI disclosure: the tools and configs were written with Claude (Anthropic), directed and tested by a human. The banner art was made in Google Gemini.
 
 © 2026 Loveless Gaming. All rights reserved. Free to use; please don't re-upload or publish modified copies without asking. See [LICENSE](LICENSE). Version 1.0 (2026-11-17) was MIT, and copies of 1.0 keep that licence.
 
 Not affiliated with Warhorse Studios or any game's publisher.
+
+<p align="center"><a href="https://lovelessgaming.com"><img src=".github/readme/footer.png" width="100%" alt="lovelessgaming.com"></a></p>
