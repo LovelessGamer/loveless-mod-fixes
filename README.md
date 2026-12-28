@@ -1,7 +1,7 @@
 <h1 align="center"><a href="https://lovelessgaming.com/tools/loveless-mod-fixes/"><img src=".github/readme/banner.gif" width="100%" alt="Loveless Mod Fixes"></a></h1>
 
 <p align="center">
-  <a href="https://github.com/ResurexXxion/loveless-mod-fixes/releases"><img src=".github/readme/btn-downloads.png" height="40" alt="Downloads"></a>
+  <a href="https://github.com/LovelessGamer/loveless-mod-fixes/releases"><img src=".github/readme/btn-downloads.png" height="40" alt="Downloads"></a>
   <a href="https://lovelessgaming.com/tools/loveless-mod-fixes/"><img src=".github/readme/btn-about.png" height="40" alt="About"></a>
   <a href="CHANGELOG.md"><img src=".github/readme/btn-changelog.png" height="40" alt="Changelog"></a>
   <a href="https://discord.gg/qcmgVa2Fx6"><img src=".github/readme/btn-discord.png" height="40" alt="Discord"></a>
@@ -15,8 +15,8 @@ Each zip has its own README.
 
 | Zip | Game | What's in it |
 |---|---|---|
-| [`loveless-mod-fixes-kcd2-all-1.1.1.zip`](https://github.com/ResurexXxion/loveless-mod-fixes/releases/tag/v1.1.1) | Kingdom Come: Deliverance II | The **merge builder**, a tuned `user.cfg`, a key scheme that ends the F-key clashes, small fixes, and experimental console scripts |
-| [`loveless-kcd2-merge-builder-1.0.1.zip`](https://github.com/ResurexXxion/loveless-mod-fixes/releases/tag/merge-builder-v1.0.1) | Kingdom Come: Deliverance II | The merge builder on its own. It finds files that several of your installed mods ship and merges them into one last-loading mod, on your PC. Windows program, no install. |
+| [`loveless-mod-fixes-kcd2-all-1.1.1.zip`](https://github.com/LovelessGamer/loveless-mod-fixes/releases/tag/v1.1.1) | Kingdom Come: Deliverance II | The **merge builder**, a tuned `user.cfg`, a key scheme that ends the F-key clashes, small fixes, and experimental console scripts |
+| [`loveless-kcd2-merge-builder-1.0.1.zip`](https://github.com/LovelessGamer/loveless-mod-fixes/releases/tag/merge-builder-v1.0.1) | Kingdom Come: Deliverance II | The merge builder on its own. It finds files that several of your installed mods ship and merges them into one last-loading mod, on your PC. Windows program, no install. |
 
 More games are on the way. What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 
