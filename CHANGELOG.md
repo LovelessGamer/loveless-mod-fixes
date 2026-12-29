@@ -1,5 +1,9 @@
 # Changelog
 
+## Open source (2026-12-28)
+
+- The source is public, and the license is the GNU GPL 3.0 instead of the Loveless Gaming Free-Use License. The programs themselves haven't changed.
+
 ## 1.1.1 (2026-12-26)
 
 - The full KCD2 zip is back, repacked with merge builder 1.0.1. Everything else in it is the same as in 1.1.
