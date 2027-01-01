@@ -24,14 +24,15 @@ Options: `--game "D:\Games\KingdomComeDeliverance2"` if it can't find the game; 
 - **Text files** (`.xml`, `.adb`, `.lua`, `.txt`, `.cfg` and similar) are merged against the game's original. Changes in different places are all kept. Lines that two mods insert at the same spot are both kept.
 - **Formatting doesn't count as a change.** Tabs vs spaces, LF vs CRLF, blank lines, XML comments and spacing inside tags are all ignored, because mods often re-save game files with a different editor.
 - **Duplicate entries are prevented.** If two mods ship overlapping copies of the same block (common with compatibility patches), XML files are merged entry by entry instead (by tag and `name`), so each action or entry appears once.
-- **Same lines, different changes:** the mod that loads later wins that spot, the same as without this tool, and it's listed in the report so you can check it.
-- **Binary files** (textures, models, `.gfx` UI) can't be merged. The later mod wins, as usual.
+- **Same lines, different changes:** the mod that loads later wins that spot, the same as without this tool, and it's listed in the report so you can check it. In an entry-by-entry XML merge that means: both mods changed the same attribute or text, one deleted an entry the other changed, or both added the same entry differently.
+- **Binary files** (textures, models, `.gfx` UI, `.tbl` and `.xls` tables, and any file with NUL bytes or a UTF-16/32 byte-order mark) can't be merged. The later mod wins, as usual, and the report lists the file.
 - Mods the game disables for your game version are skipped, as the game would.
+- `--game` must point at the game folder (with `Data` and `Bin` inside); if it doesn't, nothing is built.
 - Every merged XML file is test-parsed. If one ever fails, that file is left to the later mod and the report says so.
 
 ## Tested
 
-Built against a 159-mod install (game 1.5.6): about 1,640 shared files, of which 24 needed merging. Every mod's additions to the keybind files (Very Important Activities, the Camping mod and its compatibility file, Camping Toggle, Magus QuickSave, Pull Hood, Noclip) came through, with no duplicated actions. The two animation-tag files matched a hand-made merge line for line. A full build takes about a minute, mostly reading large mod archives.
+Built against a 159-mod install (game 1.5.6, version 1.0.2 on 2026-12-31): about 1,640 shared files, of which 26 needed merging; in 6 of them two mods changed the same spot, and the report names each one. Every action that a mod adds to the keybind file (Very Important Activities, the Camping mod and its compatibility file, Camping Toggle, Magus QuickSave, Pull Hood, Noclip) is in the merged file, with no duplicated actions. Where a hand-made merge patch has its own version of a camping action, the later one is used and the report lists it. A full build takes a few minutes (about two and a half for those 159 mods), mostly reading large mod archives.
 
 ## Limits
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.2 and KCD2 merge builder 1.0.2 (2026-12-31)
+
+- Merge builder: where two mods change the same entry in an XML file merged entry by entry (keybinds, for example), the report now lists it. Before, the later mod won there without a word, and where an earlier mod deleted an entry that a later mod changed, the change could be lost.
+- Merge builder: binary tables (`.tbl`, `.xls`) and files with NUL bytes or a UTF-16/32 byte-order mark are no longer merged as text, which could write a broken file. The later mod wins, as without the tool, and the report lists the file.
+- Merge builder: `--game` pointing at the wrong folder now stops with a message instead of quietly using the game Steam finds.
+- Merge builder: tests in `kcd2/merge-builder/tests` (pytest, plus a check for the built program).
+- Both zips carry the GNU GPL 3.0 text, and the launcher's download link uses the current GitHub address. 1.1.2 is 1.1.1 with merge builder 1.0.2 inside; the configs, key scheme, small fixes and console scripts are unchanged.
+
 ## Open source (2026-12-28)
 
 - The source is public, and the license is the GNU GPL 3.0 instead of the Loveless Gaming Free-Use License. The programs themselves haven't changed.

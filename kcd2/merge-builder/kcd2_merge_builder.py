@@ -15,11 +15,12 @@ Everything happens on your PC from files you already have. Nothing is downloaded
   python kcd2_merge_builder.py --exclude zzz_merge_patch    leave a mod out (e.g. an older hand-made merge)
 
 Rules:
-  * Text files (.xml .adb .lua .txt .cfg .tbl .json and similar) are merged against the game's original.
+  * Text files (.xml .adb .lua .txt .cfg .json and similar) are merged against the game's original.
   * Changes in different places are all kept. Lines that two mods insert at the same spot are both kept.
   * If two mods change the SAME lines differently, the mod that loads later wins that spot, and it's listed in
     MERGE-REPORT.txt so you can check it.
-  * Binary files (textures, models, UI .gfx) can't be merged: the later mod wins, as it would without this tool.
+  * Binary files (textures, models, UI .gfx, .tbl/.xls tables, and any file with NUL bytes or a UTF-16/32 BOM)
+    can't be merged: the later mod wins, as it would without this tool, and the report lists it.
   * Every merged XML file is test-parsed; if one doesn't parse, that file falls back to "later mod wins".
 Needs Python 3.9+ (python.org). Standard library only.
 """
@@ -29,9 +30,10 @@ from __future__ import annotations
 import argparse, datetime, difflib, glob, io, os, re, shutil, sys, zipfile
 import xml.etree.ElementTree as ET
 
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 OUT_MODID = "zzz_loveless_merge"
-TEXT_EXT = {".xml", ".adb", ".lua", ".txt", ".cfg", ".tbl", ".json", ".ini", ".mtl", ".ent", ".lyr", ".xls", ".csv"}
+# .tbl and .xls are binary in KCD2 (compiled tables, Excel files), so they are not here: later mod wins.
+TEXT_EXT = {".xml", ".adb", ".lua", ".txt", ".cfg", ".json", ".ini", ".mtl", ".ent", ".lyr", ".csv"}
 XML_EXT = {".xml", ".adb", ".mtl", ".ent", ".lyr"}
 GAME_FOLDER = "KingdomComeDeliverance2"
 
@@ -76,13 +78,20 @@ def app_dir() -> str:
     return os.path.dirname(os.path.abspath(__file__))
 
 
+def _is_game(c: str) -> bool:
+    return os.path.isdir(os.path.join(c, "Data")) and os.path.isdir(os.path.join(c, "Bin"))
+
+
 def find_game(arg: str | None) -> str:
-    cands = [arg] if arg else []
+    if arg:  # a given folder must be the game; never fall through to another install (--install writes there)
+        if _is_game(arg): return os.path.abspath(arg)
+        sys.exit(f"--game \"{arg}\" isn't the game folder (it needs both Data and Bin inside). Nothing was built.")
+    cands = []
     here = app_dir()
     cands += [here, os.path.dirname(here)]
     cands += [os.path.join(l, "steamapps", "common", GAME_FOLDER) for l in steam_libraries()]
     for c in cands:
-        if c and os.path.isdir(os.path.join(c, "Data")) and os.path.isdir(os.path.join(c, "Bin")):
+        if c and _is_game(c):
             return os.path.abspath(c)
     sys.exit("Couldn't find the game. Run again with --game \"<path to KingdomComeDeliverance2>\".")
 
@@ -188,7 +197,13 @@ def read_entry(pak: str, name: str) -> bytes:
 
 # ---------------------------------------------------------------- three-way merge
 
+_WIDE_BOMS = (b"\xff\xfe", b"\xfe\xff", b"\x00\x00\xfe\xff")  # UTF-16 LE/BE, UTF-32 BE (UTF-32 LE starts with ff fe too)
+
+
 def decode(b: bytes) -> tuple[str, bool] | None:
+    """(text, had UTF-8 BOM), or None for data that isn't 8-bit text: NUL bytes or a UTF-16/32 BOM. cp1252 accepts
+    almost any byte, so without this check binary data would be "merged" line by line into a corrupt file."""
+    if b.startswith(_WIDE_BOMS) or b"\x00" in b: return None
     bom = b.startswith(b"\xef\xbb\xbf")
     try:
         return b[3:].decode("utf-8") if bom else b.decode("utf-8"), bom
@@ -351,8 +366,20 @@ def _keyed(e: ET.Element) -> list:
     return out
 
 
-def xml_merge3(base: ET.Element, ours: ET.Element, theirs: ET.Element) -> ET.Element:
-    """Three-way merge of elements: attributes, text and children (matched by identity). Later mod wins clashes."""
+def _where(path: str, key) -> str:
+    """Readable element path for the report, e.g. actionmap/action[name=jump]."""
+    (tag, a, v), n = key
+    label = f"{tag}[{a}={v}]" if a != "#attrs" else tag
+    return f"{path}/{label}" + (f" (#{n + 1})" if n else "")
+
+
+def xml_merge3(base: ET.Element, ours: ET.Element, theirs: ET.Element,
+               conflicts: list | None = None, mod: str = "", path: str | None = None) -> ET.Element:
+    """Three-way merge of elements: attributes, text and children (matched by identity). The later mod (`theirs`)
+    wins clashes, and each clash is appended to `conflicts` as (mod, element path, what): both changed the same
+    attribute or text differently, one deleted what the other changed, or both added the same entry differently."""
+    if conflicts is None: conflicts = []
+    if path is None: path = ours.tag
     cb, co, ct = _canon(base), _canon(ours), _canon(theirs)
     if co == cb: return theirs
     if ct == cb or ct == co: return ours
@@ -360,22 +387,35 @@ def xml_merge3(base: ET.Element, ours: ET.Element, theirs: ET.Element) -> ET.Ele
     for a in dict.fromkeys([*ours.attrib, *theirs.attrib, *base.attrib]):  # stable order: ours, then new ones
         b, o, t = base.attrib.get(a), ours.attrib.get(a), theirs.attrib.get(a)
         v = o if t == b else t
+        if o != b and t != b and o != t:
+            conflicts.append((mod, path, f"attribute {a}"))
         if v is not None: out.set(a, v)
     tb, to, tt = (base.text or "").strip(), (ours.text or "").strip(), (theirs.text or "").strip()
     out.text = ours.text if tt == tb else theirs.text
+    if to != tb and tt != tb and to != tt:
+        conflicts.append((mod, path, "text"))
     kb, ko, kt = dict(_keyed(base)), _keyed(ours), _keyed(theirs)
     kt_map = dict(kt)
     result = []  # [(key, element)] in ours' order, with theirs' changes applied
     for k, oc in ko:
         if k in kt_map:
-            result.append((k, xml_merge3(kb.get(k, oc), oc, kt_map[k])))
+            if k not in kb and _canon(oc) != _canon(kt_map[k]):
+                conflicts.append((mod, _where(path, k), "added by both, differently"))
+            result.append((k, xml_merge3(kb.get(k, oc), oc, kt_map[k], conflicts, mod, _where(path, k))))
         elif k in kb and _canon(kb[k]) == _canon(oc):
             continue  # theirs deleted it and ours didn't change it
+        elif k in kb:  # theirs deleted it, but ours changed it: the later mod's deletion wins
+            conflicts.append((mod, _where(path, k), "deleted, but an earlier mod changed it"))
+            continue
         else:
             result.append((k, oc))
     have = {k for k, _ in result}
     for i, (k, tc) in enumerate(kt):  # theirs' new children, placed after their previous sibling
-        if k in have or k in kb: continue
+        if k in have: continue
+        if k in kb:
+            if _canon(kb[k]) == _canon(tc): continue  # ours deleted it and theirs didn't change it
+            # ours deleted it, but theirs (the later mod) changed it: the change wins
+            conflicts.append((mod, _where(path, k), "changed, but an earlier mod deleted it"))
         prev = next((kt[j][0] for j in range(i - 1, -1, -1) if kt[j][0] in have), None)
         pos = next((n + 1 for n, (rk, _) in enumerate(result) if rk == prev), 0) if prev else 0
         if prev is None:  # no earlier sibling in common: put it before theirs' next sibling, else at the end
@@ -447,6 +487,10 @@ def build(args) -> int:
             continue
         base_b = read_entry(*van[k]) if k in van else None
         base_t = decode(base_b) if base_b is not None else None
+        if base_b is not None and base_t is None:
+            counts["binary"] += 1
+            report.append(f"[later mod wins] {k}\n    the game's original isn't text, so {names} can't be merged -> {vers[-1][0]} wins")
+            continue
         base_src = "the game's original" if base_t else f"{vers[0][0]} (no original in the game)"
         base_text = (base_t or texts[0])[0]
         eol = "\r\n" if base_text.count("\r\n") * 2 >= base_text.count("\n") else "\n"
@@ -455,7 +499,7 @@ def build(args) -> int:
         result, file_conflicts = list(base_lines), []
         for (name, _, _), (txt, _) in zip(vers, texts):
             result, conf = merge3(base_lines, result, to_lines(txt, eol, is_xml))
-            file_conflicts += [(name, a, b) for a, b in conf]
+            file_conflicts += [(name, f"original lines {a}-{b}") for a, b in conf]
         out_text = "".join(result)
         bom = (base_t or texts[-1])[1]
         method = "line merge"
@@ -479,13 +523,15 @@ def build(args) -> int:
             except ET.ParseError:
                 ok = False
             if not ok and src_roots:
-                r = src_roots[0]
-                for v in src_roots[1:]:
-                    r = xml_merge3(src_roots[0], r, v)
+                r, elem_conflicts = src_roots[0], []
+                for (name, _, _), v in zip(vers, src_roots[1:]):
+                    r = xml_merge3(src_roots[0], r, v, elem_conflicts, name)
                 ET.indent(r, space="\t")
                 decl = _XMLDECL.match(base_text)
                 out_text = (decl.group(0).strip() + eol if decl else "") + ET.tostring(r, encoding="unicode").replace("\n", eol) + eol
-                file_conflicts, method, ok = [], "element merge (the line merge duplicated entries)", True
+                # The element merge replaces the line merge's output, so its own clashes are what the file holds.
+                file_conflicts = [(n, f"{where}: {what}") for n, where, what in elem_conflicts]
+                method, ok = "element merge (the line merge duplicated entries)", True
             if not ok:
                 counts["fallback"] += 1
                 report.append(f"[later mod wins] {k}\n    merge of {names} didn't parse as XML; left to {vers[-1][0]}")
@@ -495,8 +541,8 @@ def build(args) -> int:
         line = f"[merged] {k}\n    from: {names}\n    base: {base_src}\n    how: {method}"
         if file_conflicts:
             counts["conflict"] += 1
-            line += "\n    same lines changed by more than one mod (later mod used):" + "".join(
-                f"\n      original lines {a}-{b}: {n}" for n, a, b in file_conflicts[:20])
+            line += "\n    same spot changed by more than one mod (later mod used):" + "".join(
+                f"\n      {where}: {n}" for n, where in file_conflicts[:20])
             if len(file_conflicts) > 20: line += f"\n      ... and {len(file_conflicts) - 20} more"
         report.append(line)
 

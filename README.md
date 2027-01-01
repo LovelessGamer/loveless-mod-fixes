@@ -15,8 +15,8 @@ Each zip has its own README.
 
 | Zip | Game | What's in it |
 |---|---|---|
-| [`loveless-mod-fixes-kcd2-all-1.1.1.zip`](https://github.com/LovelessGamer/loveless-mod-fixes/releases/tag/v1.1.1) | Kingdom Come: Deliverance II | The **merge builder**, a tuned `user.cfg`, a key scheme that ends the F-key clashes, small fixes, and experimental console scripts |
-| [`loveless-kcd2-merge-builder-1.0.1.zip`](https://github.com/LovelessGamer/loveless-mod-fixes/releases/tag/merge-builder-v1.0.1) | Kingdom Come: Deliverance II | The merge builder on its own. It finds files that several of your installed mods ship and merges them into one last-loading mod, on your PC. Windows program, no install. |
+| [`loveless-mod-fixes-kcd2-all-1.1.2.zip`](https://github.com/LovelessGamer/loveless-mod-fixes/releases/tag/v1.1.2) | Kingdom Come: Deliverance II | The **merge builder**, a tuned `user.cfg`, a key scheme that ends the F-key clashes, small fixes, and experimental console scripts |
+| [`loveless-kcd2-merge-builder-1.0.2.zip`](https://github.com/LovelessGamer/loveless-mod-fixes/releases/tag/merge-builder-v1.0.2) | Kingdom Come: Deliverance II | The merge builder on its own. It finds files that several of your installed mods ship and merges them into one last-loading mod, on your PC. Windows program, no install. |
 
 More games are on the way. What changed in each version: [CHANGELOG.md](CHANGELOG.md).
 
@@ -54,6 +54,6 @@ Not affiliated with Warhorse Studios or any game's publisher.
 
 The license covers the code. The Loveless Gaming name, logo and artwork, and the pictures on this page, are not part of it: please give your own version its own name and look.
 
-Version 1.0 (2026-11-17) was MIT, and copies of 1.0 keep that license. The zips of 1.1.1 and merge builder 1.0.1 still have the older license file inside; the GPL applies to them too, and the next versions carry it.
+Version 1.0 (2026-11-17) was MIT, and copies of 1.0 keep that license. The zips of 1.1.1 and merge builder 1.0.1 still have the older license file inside; the GPL applies to them too. From 1.1.2 and merge builder 1.0.2 on, the zips carry the GPL text.
 
 <p align="center"><a href="https://lovelessgaming.com"><img src=".github/readme/footer.png" width="100%" alt="lovelessgaming.com"></a></p>
